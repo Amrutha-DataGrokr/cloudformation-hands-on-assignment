@@ -1,0 +1,73 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Description: >
+  CloudFormation template to create S3 bucket
+  with versioning, transfer acceleration, tags,
+  and a bucket access policy.
+
+Parameters:
+  BucketName:
+    Type: String
+    Description: Enter a globally unique S3 bucket name.
+
+  EnableTransferAcceleration:
+    Type: String
+    AllowedValues:
+      - 'true'
+      - 'false'
+    Default: 'false'
+    Description: Enable or disable S3 Transfer Acceleration.
+
+Conditions:
+  EnableAcceleration: !Equals
+    - !Ref EnableTransferAcceleration
+    - 'true'
+
+Resources:
+  S3Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName
+      VersioningConfiguration:
+        Status: Enabled
+      AccelerateConfiguration:
+        AccelerationStatus: !If
+          - EnableAcceleration
+          - Enabled
+          - Suspended
+      Tags:
+        - Key: Name
+          Value: Amrutha Darshini K
+  S3BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref S3Bucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt S3Bucket.Arn
+              - !Sub '${S3Bucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+                
+Outputs:
+  CreatedBucketName:
+    Description: Name of the created S3 bucket
+    Value: !Ref S3Bucket
+  BucketArn:
+    Description: ARN of the created S3 bucket
+    Value: !GetAtt S3Bucket.Arn
+  TransferAccelerationStatus:
+    Description: Transfer Acceleration configuration
+    Value: !If
+      - EnableAcceleration
+      - Enabled
+      - Suspended
+
+          
