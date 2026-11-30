@@ -1,4 +1,4 @@
-# AWS CloudFormation – S3 Hands-on Assignment
+# AWS CloudFormation S3 Hands-on Assignment
 
 This repository contains two AWS CloudFormation YAML templates demonstrating Infrastructure as Code (IaC) using Amazon S3.
 
