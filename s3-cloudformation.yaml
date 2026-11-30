@@ -17,15 +17,27 @@ Parameters:
       - 'false'
     Default: 'false'
     Description: Enable or disable S3 Transfer Acceleration.
+  CreateS3Resources:
+    Type: String
+    AllowedValues:
+      - 'true'
+      - 'false'
+    Default: 'true'
+    Description: Whether to create the S3 bucket and its policy.
 
 Conditions:
   EnableAcceleration: !Equals
     - !Ref EnableTransferAcceleration
     - 'true'
+  
+  CreateS3ResourcesCondition: !Equals
+    - !Ref CreateS3Resources
+    - 'true'
 
 Resources:
   S3Bucket:
     Type: AWS::S3::Bucket
+    Condition: CreateS3ResourcesCondition
     Properties:
       BucketName: !Ref BucketName
       VersioningConfiguration:
@@ -40,6 +52,7 @@ Resources:
           Value: Amrutha Darshini K
   S3BucketPolicy:
     Type: AWS::S3::BucketPolicy
+    Condition: CreateS3ResourcesCondition
     Properties:
       Bucket: !Ref S3Bucket
       PolicyDocument:
@@ -55,19 +68,20 @@ Resources:
             Condition:
               Bool:
                 aws:SecureTransport: 'false'
-                
+
 Outputs:
   CreatedBucketName:
+    Condition: CreateS3ResourcesCondition
     Description: Name of the created S3 bucket
     Value: !Ref S3Bucket
   BucketArn:
+    Condition: CreateS3ResourcesCondition
     Description: ARN of the created S3 bucket
     Value: !GetAtt S3Bucket.Arn
   TransferAccelerationStatus:
+    Condition: CreateS3ResourcesCondition
     Description: Transfer Acceleration configuration
     Value: !If
       - EnableAcceleration
       - Enabled
       - Suspended
-
-          
